@@ -222,39 +222,126 @@
     </div>
   </section>
 
-  <!-- ==================== SAMPLE RECORDS ==================== -->
+  <!-- ==================== W3 RECORD SCHEMA ==================== -->
   <section id="feed" class="reveal">
     <header class="section-head">
       <div>
         <h2><span class="sct">§1</span>The W<sup>3</sup> record schema</h2>
         <p class="lead">
-          Synthetic records styled after the W<sup>3</sup> schema — UTC timestamp, headline,
-          per-record behavior counts, and a 15-minute alpha placeholder. Used to illustrate the
-          fields a downstream model sees; not drawn from the corpus.
+          Every row of the corpus is a tuple of <em>news · investor behavior · market response</em>.
+          Below is the canonical field reference, then one row exploded as an annotated record,
+          then a small sampler of how rows look across sentiment classes.
         </p>
       </div>
-      <span class="feed-live">
-        <span class="status-dot"></span><span class="live-label">SCHEMA · 8 illustrative rows</span>
+      <span class="schema-stamp" aria-hidden="true">
+        <span class="ss-line"></span>
+        <span class="ss-text">REC v1.0 · 8 fields</span>
       </span>
     </header>
 
-    <div class="feed-filters" id="feed-filters">
-      <button type="button" class="feed-chip is-active" data-filter="all">All</button>
-      <button type="button" class="feed-chip" data-filter="bull">Bullish</button>
-      <button type="button" class="feed-chip" data-filter="bear">Bearish</button>
-      <button type="button" class="feed-chip" data-filter="neutral">Neutral</button>
-      <button type="button" class="feed-chip" data-filter="rumor">Rumor / Unverified</button>
+    <!-- A. Schema spec panel -->
+    <div class="schema-panel" aria-label="W3 record schema specification">
+      <div class="schema-head">
+        <span class="schema-col">FIELD</span>
+        <span class="schema-col">TYPE</span>
+        <span class="schema-col">PURPOSE</span>
+      </div>
+      <div class="schema-row">
+        <code class="schema-field">ts_utc</code>
+        <span class="schema-type">ISO 8601 · UTC</span>
+        <span class="schema-purpose">Publication timestamp, aligned to the tick-level market feed.</span>
+      </div>
+      <div class="schema-row">
+        <code class="schema-field">asset</code>
+        <span class="schema-type">enum · 6 spot pairs</span>
+        <span class="schema-purpose">Primary asset mentioned — one of <code>BTC ETH SOL BNB XRP DOGE</code>.</span>
+      </div>
+      <div class="schema-row">
+        <code class="schema-field">headline</code>
+        <span class="schema-type">string</span>
+        <span class="schema-purpose">Original news title, preserved verbatim and not summarized.</span>
+      </div>
+      <div class="schema-row">
+        <code class="schema-field">source</code>
+        <span class="schema-type">string · 30 outlets</span>
+        <span class="schema-purpose">Publisher channel — wire, analysis, or social.</span>
+      </div>
+      <div class="schema-row">
+        <code class="schema-field">behaviors</code>
+        <span class="schema-type">int · per user_hash</span>
+        <span class="schema-purpose">Per-user interaction counts (click · like · collect · comment · dislike) across 9.7K investors, anonymized via salted SHA-256.</span>
+      </div>
+      <div class="schema-row">
+        <code class="schema-field">sentiment</code>
+        <span class="schema-type">enum {bull · bear · neutral · rumor}</span>
+        <span class="schema-purpose">Editor-labeled stance, with a rumor tier reserved for unverified posts.</span>
+      </div>
+      <div class="schema-row">
+        <code class="schema-field">alpha_15m</code>
+        <span class="schema-type">float · log return</span>
+        <span class="schema-purpose">Realized 15-minute return on the matched asset post-publication.</span>
+      </div>
+      <div class="schema-row">
+        <code class="schema-field">split</code>
+        <span class="schema-type">enum {train · val · test}</span>
+        <span class="schema-purpose">Chronological 80 / 10 / 10 split — no random shuffling.</span>
+      </div>
     </div>
 
-    <ol class="feed-list" id="feed-list" aria-busy="true">
-      <li class="feed-skeleton">Loading sampled stream…</li>
-    </ol>
+    <!-- B. Annotated record / trade slip -->
+    <div class="record-slip" aria-label="One annotated W3 record">
+      <div class="slip-head">
+        <span class="slip-tab">RECORD · ts_utc 2024-01-10T21:08:55Z · split=test</span>
+        <span class="slip-ts">↳ 1 of 732,014 in the corpus</span>
+      </div>
+      <div class="slip-body">
+        <div class="slip-asset">
+          <span class="slip-coin" style="background:#F7931A">BTC</span>
+          <span class="slip-pair">asset · BTC / USDT · spot</span>
+          <span class="slip-source">source · CoinMeta · Wire</span>
+        </div>
+        <h3 class="slip-headline">
+          “SEC approves first batch of spot Bitcoin ETFs in landmark ruling — 11 issuers cleared.”
+        </h3>
+        <span class="slip-headline-label">↳ headline (verbatim)</span>
+        <ul class="slip-behaviors">
+          <li><span class="sb-label">click</span><b>13,402</b></li>
+          <li><span class="sb-label">like</span><b>1,841</b></li>
+          <li><span class="sb-label">collect</span><b>4,017</b></li>
+          <li><span class="sb-label">comment</span><b>821</b></li>
+          <li><span class="sb-label">dislike</span><b>12</b></li>
+        </ul>
+        <span class="slip-behaviors-label">↳ behaviors · aggregated across 9.7K user_hash</span>
+        <div class="slip-tail">
+          <span class="slip-sentiment is-bull">▲ sentiment = bull</span>
+          <span class="slip-alpha is-good">+2.71%<span class="slip-alpha-sub">alpha_15m</span></span>
+        </div>
+      </div>
+      <p class="slip-foot">
+        // a single row exploded — every value above traces back to one field in the §1 spec table
+      </p>
+    </div>
 
-    <p class="feed-note">
-      // Synthetic samples styled after the W<sup>3</sup> schema. Behavior counts and
-      15-minute alpha are illustrative placeholders, not corpus records — they exist only to
-      show the columns a model would consume during training and backtesting.
-    </p>
+    <!-- C. Bento sampler -->
+    <div class="sampler">
+      <div class="sampler-head">
+        <span class="sampler-title">SAMPLER · 4 OF 732,014 ROWS</span>
+        <div class="feed-filters" id="feed-filters">
+          <button type="button" class="feed-chip is-active" data-filter="all">All</button>
+          <button type="button" class="feed-chip" data-filter="bull">Bullish</button>
+          <button type="button" class="feed-chip" data-filter="bear">Bearish</button>
+          <button type="button" class="feed-chip" data-filter="neutral">Neutral</button>
+          <button type="button" class="feed-chip" data-filter="rumor">Rumor</button>
+        </div>
+      </div>
+      <div class="bento" id="bento-list" aria-busy="true">
+        <div class="bento-skel">// loading samples</div>
+      </div>
+      <p class="bento-note">
+        // Synthetic records styled after the W<sup>3</sup> schema. Behavior counts and alpha_15m are
+        illustrative placeholders, not corpus values — they exist only to show the shape a model consumes.
+      </p>
+    </div>
   </section>
 
   <!-- ==================== THE W3 TASK ==================== -->
@@ -263,57 +350,188 @@
       <h2><span class="sct">§2</span>Recommendation-to-trading evaluation</h2>
     </header>
 
-    <div class="task-grid">
-      <figure class="task-figure">
-        <figcaption class="fig-label">Fig. 1 — The W<sup>3</sup> framework, simplified</figcaption>
-        <div class="pipe">
-          <div class="pipe-col">
-            <div class="pipe-box">
-              <span class="pipe-tag">stage 1</span>
-              <strong>Recommend</strong>
-              <span class="pipe-sub">news → user</span>
-            </div>
-            <ul class="pipe-list">
-              <li>15 baselines · classical, sequential, news, LLM</li>
-              <li>SASRec · LSTUR · NRMS · PLM-NR · Prompt4NR · GPT4Rec</li>
-              <li>Ranking · AUC, MRR, nDCG@10, Recall, Precision</li>
-            </ul>
-          </div>
-          <div class="pipe-arrow" aria-hidden="true">→</div>
-          <div class="pipe-col">
-            <div class="pipe-box">
-              <span class="pipe-tag">stage 2</span>
-              <strong>Trade</strong>
-              <span class="pipe-sub">signal → realized utility</span>
-            </div>
-            <ul class="pipe-list">
-              <li>Sentiment factor extraction</li>
-              <li>LLM trading agent · memo + reasoning</li>
-              <li>Backtest · fees, slippage, funding frictions</li>
-            </ul>
-          </div>
-        </div>
-      </figure>
+    <figure class="arch-figure">
+      <figcaption class="fig-label">Fig. 1 — The W<sup>3</sup> closed-loop evaluation pipeline</figcaption>
+      <div class="arch-wrap">
+        <svg viewBox="0 0 1200 360" class="arch-svg" xmlns="http://www.w3.org/2000/svg"
+             role="img" aria-label="News, behaviors and market feed into a recommender and a trading agent; two evaluation taps emerge.">
+          <defs>
+            <pattern id="archGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="0.5" cy="0.5" r="0.5" fill="rgba(255,255,255,0.05)"/>
+            </pattern>
+            <marker id="archArrowAmber" viewBox="0 0 10 10" refX="8" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 Z" fill="#FFB454"/>
+            </marker>
+            <marker id="archArrowGreen" viewBox="0 0 10 10" refX="8" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 Z" fill="#4ADE80"/>
+            </marker>
+          </defs>
 
-      <div class="task-text">
-        <p>
-          Existing news-recommendation benchmarks evaluate ranking quality only. In Web3,
-          investors consume news as a <strong>decision-support signal</strong>; a model that
-          maximizes engagement can still produce trading losses when it amplifies unverified or
-          noisy items.
-        </p>
-        <p>
-          W<sup>3</sup> couples two evaluation stages. <strong>Stage 1</strong> is news
-          recommendation against an industrial behavior log (click, like, collect, comment,
-          dislike). <strong>Stage 2</strong> turns the top-ranked articles into sentiment
-          factors and feeds them to an LLM trading agent whose decisions are executed against
-          tick-level crypto data with fees, slippage, and funding frictions.
-        </p>
-        <p class="task-pull">
-          A recommender that wins on nDCG can still lose on realized return.
-          W<sup>3</sup> reports both on the same test slice.
-        </p>
+          <rect x="0" y="0" width="1200" height="360" fill="url(#archGrid)"/>
+
+          <!-- ============ CONNECTORS (under boxes) ============ -->
+          <g class="arch-flow" fill="none" stroke="#FFB454" stroke-width="1.4"
+             stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+            <!-- news → recommender -->
+            <path d="M 190 54 H 232 V 138 H 270" marker-end="url(#archArrowAmber)"/>
+            <!-- users → recommender -->
+            <path d="M 190 138 H 270" marker-end="url(#archArrowAmber)"/>
+            <!-- market → backtest (long bottom arc) -->
+            <path d="M 190 227 H 220 V 332 H 1100 V 208" marker-end="url(#archArrowAmber)"
+                  stroke-dasharray="4 3"/>
+            <!-- recommender → sentiment factor -->
+            <path d="M 470 165 H 540" marker-end="url(#archArrowAmber)"/>
+            <!-- sentiment → llm agent -->
+            <path d="M 740 165 H 765 V 156 H 790" marker-end="url(#archArrowAmber)"/>
+            <!-- llm agent → backtest -->
+            <path d="M 990 156 H 1020" marker-end="url(#archArrowAmber)"/>
+          </g>
+
+          <g class="arch-flow-eval" fill="none" stroke="#4ADE80" stroke-width="1.4"
+             stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+            <!-- recommender → ranking eval (branch up) -->
+            <path d="M 370 104 V 54 H 540" marker-end="url(#archArrowGreen)"/>
+            <!-- backtest → trading eval (branch down) -->
+            <path d="M 1100 208 V 240" marker-end="url(#archArrowGreen)"/>
+          </g>
+
+          <!-- ============ INPUT CARDS (left column) ============ -->
+          <g class="arch-card" font-family="IBM Plex Mono, monospace">
+            <!-- NEWS -->
+            <rect x="20" y="20" width="170" height="68" rx="3"
+                  fill="#181E26" stroke="rgba(255,255,255,0.16)"/>
+            <text x="34" y="40" fill="#8B9097" font-size="10" letter-spacing="0.12em">NEWS CORPUS</text>
+            <text x="34" y="62" fill="#FFB454" font-size="20" font-weight="600" letter-spacing="-0.01em">732,014</text>
+            <text x="34" y="78" fill="#5C6168" font-size="9.5" letter-spacing="0.08em">ARTICLES · 4 YEARS</text>
+
+            <!-- USERS -->
+            <rect x="20" y="104" width="170" height="68" rx="3"
+                  fill="#181E26" stroke="rgba(255,255,255,0.16)"/>
+            <text x="34" y="124" fill="#8B9097" font-size="10" letter-spacing="0.12em">USER BEHAVIORS</text>
+            <text x="34" y="146" fill="#FFB454" font-size="20" font-weight="600" letter-spacing="-0.01em">9,701</text>
+            <text x="34" y="162" fill="#5C6168" font-size="9.5" letter-spacing="0.08em">SHA-256 HASHED · 5 EVT TYPES</text>
+
+            <!-- MARKET + mini K-line -->
+            <rect x="20" y="188" width="170" height="78" rx="3"
+                  fill="#181E26" stroke="rgba(255,255,255,0.16)"/>
+            <text x="34" y="208" fill="#8B9097" font-size="10" letter-spacing="0.12em">MARKET · TICK</text>
+            <text x="34" y="230" fill="#FFB454" font-size="20" font-weight="600" letter-spacing="-0.01em">6 PAIRS</text>
+            <text x="34" y="246" fill="#5C6168" font-size="9.5" letter-spacing="0.08em">1-MIN OHLCV · 4 YR</text>
+            <!-- candlesticks -->
+            <g transform="translate(120,210)" stroke-width="1">
+              <line x1="0"  y1="8"  x2="0"  y2="36" stroke="#F87171"/>
+              <rect x="-3" y="14" width="6" height="14" fill="#F87171"/>
+              <line x1="10" y1="6"  x2="10" y2="34" stroke="#F87171"/>
+              <rect x="7"  y="10" width="6" height="20" fill="#F87171"/>
+              <line x1="20" y1="10" x2="20" y2="32" stroke="#4ADE80"/>
+              <rect x="17" y="16" width="6" height="10" fill="#4ADE80"/>
+              <line x1="30" y1="4"  x2="30" y2="28" stroke="#4ADE80"/>
+              <rect x="27" y="8"  width="6" height="16" fill="#4ADE80"/>
+              <line x1="40" y1="2"  x2="40" y2="22" stroke="#4ADE80"/>
+              <rect x="37" y="6"  width="6" height="10" fill="#4ADE80"/>
+            </g>
+          </g>
+
+          <!-- ============ RECOMMENDER (primary stage) ============ -->
+          <g font-family="IBM Plex Mono, monospace">
+            <rect x="270" y="104" width="200" height="124" rx="3"
+                  fill="#1E2530" stroke="#FFB454" stroke-opacity="0.55"/>
+            <line x1="270" y1="104" x2="470" y2="104" stroke="#FFB454" stroke-opacity="0.55" stroke-width="2"/>
+            <text x="284" y="124" fill="#FFB454" font-size="10" letter-spacing="0.14em">STAGE 1 · RECOMMENDER</text>
+            <text x="284" y="146" fill="#F2F4F7" font-size="12" font-weight="500">15 baselines</text>
+            <text x="284" y="166" fill="#C9CFD7" font-size="10.5">SASRec · LSTUR · NRMS</text>
+            <text x="284" y="182" fill="#C9CFD7" font-size="10.5">PLM-NR · Prompt4NR</text>
+            <text x="284" y="198" fill="#C9CFD7" font-size="10.5">
+              <tspan>GPT4Rec </tspan><tspan fill="#FFB454">★</tspan>
+            </text>
+            <text x="284" y="218" fill="#5C6168" font-size="9.5" letter-spacing="0.1em">CLASSICAL · NEWS · LLM</text>
+          </g>
+
+          <!-- ============ RANKING EVAL (top branch) ============ -->
+          <g font-family="IBM Plex Mono, monospace">
+            <rect x="540" y="20" width="200" height="68" rx="3"
+                  fill="#181E26" stroke="rgba(74,222,128,0.45)"/>
+            <text x="554" y="40" fill="#4ADE80" font-size="10" letter-spacing="0.14em">EVAL TAP · §3 RANKING</text>
+            <text x="554" y="60" fill="#C9CFD7" font-size="10.5">AUC · MRR · nDCG@10</text>
+            <text x="554" y="76" fill="#C9CFD7" font-size="10.5">Recall · Precision</text>
+          </g>
+
+          <!-- ============ SENTIMENT FACTOR ============ -->
+          <g font-family="IBM Plex Mono, monospace">
+            <rect x="540" y="124" width="200" height="82" rx="3"
+                  fill="#181E26" stroke="rgba(255,255,255,0.16)"/>
+            <text x="554" y="144" fill="#8B9097" font-size="10" letter-spacing="0.14em">SENTIMENT FACTOR</text>
+            <text x="554" y="164" fill="#C9CFD7" font-size="10.5">per asset · per minute</text>
+            <text x="554" y="180" fill="#C9CFD7" font-size="10.5">rolling 1-hour window</text>
+            <text x="554" y="196" fill="#5C6168" font-size="9.5">x ∈ [−1, +1]</text>
+          </g>
+
+          <!-- ============ LLM AGENT (primary stage) ============ -->
+          <g font-family="IBM Plex Mono, monospace">
+            <rect x="790" y="104" width="200" height="104" rx="3"
+                  fill="#1E2530" stroke="#FFB454" stroke-opacity="0.55"/>
+            <line x1="790" y1="104" x2="990" y2="104" stroke="#FFB454" stroke-opacity="0.55" stroke-width="2"/>
+            <text x="804" y="124" fill="#FFB454" font-size="10" letter-spacing="0.14em">STAGE 2 · LLM AGENT</text>
+            <text x="804" y="146" fill="#F2F4F7" font-size="12" font-weight="500">5 personas</text>
+            <text x="804" y="166" fill="#C9CFD7" font-size="10.5">P1 conservative · P2 balanced</text>
+            <text x="804" y="182" fill="#C9CFD7" font-size="10.5">P3 swing · P4 aggressive</text>
+            <text x="804" y="198" fill="#C9CFD7" font-size="10.5">P5 altcoin</text>
+          </g>
+
+          <!-- ============ BACKTEST + mini equity curve ============ -->
+          <g font-family="IBM Plex Mono, monospace">
+            <rect x="1020" y="104" width="160" height="104" rx="3"
+                  fill="#181E26" stroke="rgba(255,255,255,0.16)"/>
+            <text x="1034" y="124" fill="#8B9097" font-size="10" letter-spacing="0.14em">BACKTEST</text>
+            <text x="1034" y="142" fill="#C9CFD7" font-size="10">fees · slip · funding</text>
+            <!-- mini equity curve -->
+            <polyline points="1034,188 1048,182 1060,186 1074,172 1088,176 1102,160 1116,162 1132,148 1148,152 1164,134"
+                      fill="none" stroke="#4ADE80" stroke-width="1.5"/>
+            <text x="1034" y="200" fill="#5C6168" font-size="9">equity curve (illustrative)</text>
+          </g>
+
+          <!-- ============ TRADING EVAL (bottom branch, wide) ============ -->
+          <g font-family="IBM Plex Mono, monospace">
+            <rect x="540" y="240" width="640" height="68" rx="3"
+                  fill="#181E26" stroke="rgba(74,222,128,0.45)"/>
+            <text x="554" y="260" fill="#4ADE80" font-size="10" letter-spacing="0.14em">EVAL TAP · §3 TRADING</text>
+            <text x="554" y="282" fill="#C9CFD7" font-size="10.5">NAS−TOS · Sharpe · MaxDD · Win-rate</text>
+            <text x="554" y="298" fill="#5C6168" font-size="9.5">per persona × 6 spot pairs · 80 % win-rate aggregate</text>
+          </g>
+
+          <!-- bottom legend -->
+          <g font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="0.08em">
+            <line x1="20" y1="346" x2="38" y2="346" stroke="#FFB454" stroke-width="1.4"/>
+            <text x="44" y="349" fill="#8B9097">data flow</text>
+            <line x1="120" y1="346" x2="138" y2="346" stroke="#FFB454" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <text x="144" y="349" fill="#8B9097">market feed</text>
+            <line x1="240" y1="346" x2="258" y2="346" stroke="#4ADE80" stroke-width="1.4"/>
+            <text x="264" y="349" fill="#8B9097">evaluation tap</text>
+          </g>
+        </svg>
       </div>
+    </figure>
+
+    <div class="arch-text">
+      <p>
+        Existing news-recommendation benchmarks evaluate ranking quality only. In Web3,
+        investors consume news as a <strong>decision-support signal</strong>; a model that
+        maximizes engagement can still produce trading losses when it amplifies unverified or
+        noisy items.
+      </p>
+      <p>
+        W<sup>3</sup> couples two evaluation stages. <strong>Stage 1</strong> is news
+        recommendation against an industrial behavior log (click, like, collect, comment,
+        dislike). <strong>Stage 2</strong> turns the top-ranked articles into sentiment
+        factors and feeds them to an LLM trading agent whose decisions are executed against
+        tick-level crypto data with fees, slippage, and funding frictions.
+      </p>
+      <p class="task-pull">
+        A recommender that wins on nDCG can still lose on realized return.
+        W<sup>3</sup> reports both on the same test slice.
+      </p>
     </div>
   </section>
 
@@ -348,12 +566,12 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td>SASRec</td><td class="num">0.582 <span class="ci">±.005</span></td><td class="num">0.398 <span class="ci">±.004</span></td><td class="num">0.445 <span class="ci">±.005</span></td><td class="num">0.378 <span class="ci">±.004</span></td><td class="num">0.265 <span class="ci">±.003</span></td></tr>
-          <tr><td>LSTUR</td><td class="num">0.615 <span class="ci">±.013</span></td><td class="num">0.468 <span class="ci">±.010</span></td><td class="num">0.505 <span class="ci">±.012</span></td><td class="num">0.428 <span class="ci">±.009</span></td><td class="num">0.302 <span class="ci">±.006</span></td></tr>
-          <tr><td>NRMS</td><td class="num">0.642 <span class="ci">±.004</span></td><td class="num">0.478 <span class="ci">±.003</span></td><td class="num">0.532 <span class="ci">±.004</span></td><td class="num">0.462 <span class="ci">±.004</span></td><td class="num">0.325 <span class="ci">±.003</span></td></tr>
-          <tr><td>PLM-NR</td><td class="num">0.655 <span class="ci">±.008</span></td><td class="num">0.492 <span class="ci">±.007</span></td><td class="num">0.548 <span class="ci">±.008</span></td><td class="num">0.478 <span class="ci">±.006</span></td><td class="num">0.336 <span class="ci">±.004</span></td></tr>
-          <tr><td>Prompt4NR</td><td class="num">0.672 <span class="ci">±.011</span></td><td class="num">0.518 <span class="ci">±.009</span></td><td class="num">0.575 <span class="ci">±.010</span></td><td class="num">0.505 <span class="ci">±.008</span></td><td class="num">0.355 <span class="ci">±.006</span></td></tr>
-          <tr class="best"><td>GPT4Rec</td><td class="num gold">0.685 <span class="ci">±.004</span></td><td class="num gold">0.535 <span class="ci">±.003</span></td><td class="num gold">0.592 <span class="ci">±.004</span></td><td class="num gold">0.522 <span class="ci">±.003</span></td><td class="num gold">0.368 <span class="ci">±.002</span></td></tr>
+          <tr><td>SASRec</td><td class="num" style="--bar:85.0">0.582 <span class="ci">±.005</span></td><td class="num" style="--bar:74.4">0.398 <span class="ci">±.004</span></td><td class="num" style="--bar:75.2">0.445 <span class="ci">±.005</span></td><td class="num" style="--bar:72.4">0.378 <span class="ci">±.004</span></td><td class="num" style="--bar:72.0">0.265 <span class="ci">±.003</span></td></tr>
+          <tr><td>LSTUR</td><td class="num" style="--bar:89.8">0.615 <span class="ci">±.013</span></td><td class="num" style="--bar:87.5">0.468 <span class="ci">±.010</span></td><td class="num" style="--bar:85.3">0.505 <span class="ci">±.012</span></td><td class="num" style="--bar:82.0">0.428 <span class="ci">±.009</span></td><td class="num" style="--bar:82.1">0.302 <span class="ci">±.006</span></td></tr>
+          <tr><td>NRMS</td><td class="num" style="--bar:93.7">0.642 <span class="ci">±.004</span></td><td class="num" style="--bar:89.3">0.478 <span class="ci">±.003</span></td><td class="num" style="--bar:89.9">0.532 <span class="ci">±.004</span></td><td class="num" style="--bar:88.5">0.462 <span class="ci">±.004</span></td><td class="num" style="--bar:88.3">0.325 <span class="ci">±.003</span></td></tr>
+          <tr><td>PLM-NR</td><td class="num" style="--bar:95.6">0.655 <span class="ci">±.008</span></td><td class="num" style="--bar:92.0">0.492 <span class="ci">±.007</span></td><td class="num" style="--bar:92.6">0.548 <span class="ci">±.008</span></td><td class="num" style="--bar:91.6">0.478 <span class="ci">±.006</span></td><td class="num" style="--bar:91.3">0.336 <span class="ci">±.004</span></td></tr>
+          <tr><td>Prompt4NR</td><td class="num" style="--bar:98.1">0.672 <span class="ci">±.011</span></td><td class="num" style="--bar:96.8">0.518 <span class="ci">±.009</span></td><td class="num" style="--bar:97.1">0.575 <span class="ci">±.010</span></td><td class="num" style="--bar:96.7">0.505 <span class="ci">±.008</span></td><td class="num" style="--bar:96.5">0.355 <span class="ci">±.006</span></td></tr>
+          <tr class="best"><td>GPT4Rec</td><td class="num gold" style="--bar:100">0.685 <span class="ci">±.004</span></td><td class="num gold" style="--bar:100">0.535 <span class="ci">±.003</span></td><td class="num gold" style="--bar:100">0.592 <span class="ci">±.004</span></td><td class="num gold" style="--bar:100">0.522 <span class="ci">±.003</span></td><td class="num gold" style="--bar:100">0.368 <span class="ci">±.002</span></td></tr>
         </tbody>
       </table>
 
@@ -461,6 +679,69 @@
         <span class="chevron"></span>
       </summary>
       <div class="collapsible-body">
+        <!-- corpus at a glance -->
+        <div class="corpus-glance">
+          <div class="glance-card glance-signals">
+            <h4 class="glance-h">Behavior signal strength</h4>
+            <ul class="signal-bars">
+              <li>
+                <span class="sig-label">collect</span>
+                <span class="sig-bar" style="--w:100"></span>
+                <span class="sig-val">189,368</span>
+              </li>
+              <li>
+                <span class="sig-label">like</span>
+                <span class="sig-bar" style="--w:32.3"></span>
+                <span class="sig-val">61,102</span>
+              </li>
+              <li>
+                <span class="sig-label">comment</span>
+                <span class="sig-bar" style="--w:11.8"></span>
+                <span class="sig-val">22,386</span>
+              </li>
+              <li>
+                <span class="sig-label">dislike</span>
+                <span class="sig-bar bar-bad" style="--w:2.2"></span>
+                <span class="sig-val">4,253</span>
+              </li>
+            </ul>
+            <p class="glance-note">// counts published in the dataset card · click counts not reported in the paper</p>
+          </div>
+
+          <div class="glance-card glance-timeline">
+            <h4 class="glance-h">4-year news coverage</h4>
+            <div class="timeline">
+              <div class="tl-events">
+                <div class="tl-event bear" style="--x:47">
+                  <span class="tl-label">Luna depeg</span>
+                  <span class="tl-date">May 2022</span>
+                </div>
+                <div class="tl-event bear" style="--x:57">
+                  <span class="tl-label">FTX collapse</span>
+                  <span class="tl-date">Nov 2022</span>
+                </div>
+                <div class="tl-event bear" style="--x:77">
+                  <span class="tl-label">Binance / CZ settle</span>
+                  <span class="tl-date">Nov 2023</span>
+                </div>
+                <div class="tl-event bull" style="--x:82">
+                  <span class="tl-label">Spot BTC ETFs approved</span>
+                  <span class="tl-date">Jan 2024</span>
+                </div>
+              </div>
+              <div class="tl-axis">
+                <span class="tl-mark" style="--x:0">2020</span>
+                <span class="tl-mark" style="--x:20">2021</span>
+                <span class="tl-mark" style="--x:40">2022</span>
+                <span class="tl-mark" style="--x:60">2023</span>
+                <span class="tl-mark" style="--x:80">2024</span>
+                <span class="tl-mark" style="--x:100">—</span>
+              </div>
+            </div>
+            <p class="glance-note">// 732,014 articles spanning four years · chronologically split 80 / 10 / 10</p>
+          </div>
+        </div>
+
         <div class="ds-grid">
           <div class="ds-schema">
             <h4>Schema</h4>

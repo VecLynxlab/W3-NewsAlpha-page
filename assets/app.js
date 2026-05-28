@@ -30,82 +30,90 @@
     nodes.forEach((n) => io.observe(n));
   }
 
-  // ---------- feed ----------
+  // ---------- §1 bento sampler ----------
   function formatNum(n) {
     if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "K";
     return String(n);
   }
 
-  function renderFeed(items) {
-    const list = document.getElementById("feed-list");
+  const ASSET_BRAND = {
+    BTC:  "#F7931A",
+    ETH:  "#627EEA",
+    SOL:  "#9945FF",
+    BNB:  "#F0B90B",
+    XRP:  "#23292F",
+    DOGE: "#C2A633",
+    LUNA: "#FFD83D",
+  };
+
+  // pick a representative quartet (bull / bear / neutral / rumor).
+  // skip the BTC ETF approval row — that's already the annotated record in the slip.
+  function pickQuartet(items) {
+    const skip = new Set(["2024-01-10T21:08:55Z"]);
+    const byCat = { bull: null, bear: null, neutral: null, rumor: null };
+    for (const it of items) {
+      if (skip.has(it.ts_utc)) continue;
+      if (!byCat[it.sentiment]) byCat[it.sentiment] = it;
+    }
+    return [byCat.bull, byCat.bear, byCat.neutral, byCat.rumor].filter(Boolean);
+  }
+
+  function renderBento(items) {
+    const list = document.getElementById("bento-list");
     if (!list) return;
     list.innerHTML = "";
     list.removeAttribute("aria-busy");
 
     items.forEach((it) => {
-      const li = document.createElement("li");
-      li.className = "feed-item feed-" + it.sentiment;
-      li.dataset.sentiment = it.sentiment;
+      const card = document.createElement("article");
+      card.className = "bento-card " + it.sentiment;
+      card.dataset.sentiment = it.sentiment;
 
-      const time = document.createElement("div");
-      time.className = "feed-time";
-      time.innerHTML =
-        '<span class="feed-date">' + it.date_label + "</span>" + it.time_label + " UTC";
+      const top = document.createElement("div");
+      top.className = "bento-top";
+      const coin = document.createElement("span");
+      coin.className = "bento-coin";
+      const dot = document.createElement("span");
+      dot.className = "bento-coin-dot";
+      dot.style.background = ASSET_BRAND[it.asset] || "#5C6168";
+      coin.appendChild(dot);
+      const sym = document.createElement("b");
+      sym.textContent = it.asset;
+      sym.style.color = "var(--fg)";
+      sym.style.fontWeight = "600";
+      coin.appendChild(sym);
+      top.appendChild(coin);
 
-      const body = document.createElement("div");
-      body.className = "feed-body";
-      const titleEl = document.createElement("p");
-      titleEl.className = "feed-title";
-      titleEl.textContent = it.title;
-      body.appendChild(titleEl);
+      const alpha = document.createElement("span");
+      const alphaCls =
+        it.alpha_dir === "up" ? "up" : it.alpha_dir === "down" ? "down" : "flat";
+      alpha.className = "bento-alpha " + alphaCls;
+      alpha.textContent = it.alpha_15m;
+      top.appendChild(alpha);
 
-      const meta = document.createElement("div");
-      meta.className = "feed-meta";
+      const title = document.createElement("h4");
+      title.className = "bento-title";
+      title.textContent = it.title;
+
+      const foot = document.createElement("div");
+      foot.className = "bento-foot";
+      const acts = document.createElement("span");
+      acts.className = "bento-acts";
       const b = it.behaviors || {};
-      meta.innerHTML =
-        '<span><b>' + formatNum(b.click || 0) + "</b> click</span>" +
-        '<span><b>' + formatNum(b.like || 0) + "</b> like</span>" +
-        '<span><b>' + formatNum(b.collect || 0) + "</b> collect</span>" +
-        '<span><b>' + formatNum(b.comment || 0) + "</b> comment</span>" +
-        '<span><b>' + formatNum(b.dislike || 0) + "</b> dislike</span>" +
-        "<span>" + it.source + "</span>";
-      body.appendChild(meta);
+      acts.innerHTML =
+        "<b>" + formatNum(b.click || 0) + "</b> click · " +
+        "<b>" + formatNum(b.like || 0) + "</b> like · " +
+        "<b>" + formatNum(b.comment || 0) + "</b> cmt";
+      const date = document.createElement("span");
+      date.className = "bento-date";
+      date.textContent = it.date_label;
+      foot.appendChild(acts);
+      foot.appendChild(date);
 
-      const right = document.createElement("div");
-      right.className = "feed-right";
-      const chip = document.createElement("span");
-      const chipCls =
-        it.sentiment === "bull"
-          ? "is-good"
-          : it.sentiment === "bear"
-          ? "is-bad"
-          : it.sentiment === "rumor"
-          ? "is-warn"
-          : "";
-      chip.className = "feed-chip-mini " + chipCls;
-      chip.textContent = it.tag;
-      right.appendChild(chip);
-
-      const pnl = document.createElement("span");
-      const pnlCls =
-        it.alpha_dir === "up"
-          ? "is-good"
-          : it.alpha_dir === "down"
-          ? "is-bad"
-          : "is-flat";
-      pnl.className = "feed-pnl " + pnlCls;
-      pnl.textContent = it.alpha_15m + " · 15m";
-      right.appendChild(pnl);
-
-      const asset = document.createElement("span");
-      asset.className = "feed-asset";
-      asset.textContent = it.asset;
-      right.appendChild(asset);
-
-      li.appendChild(time);
-      li.appendChild(body);
-      li.appendChild(right);
-      list.appendChild(li);
+      card.appendChild(top);
+      card.appendChild(title);
+      card.appendChild(foot);
+      list.appendChild(card);
     });
   }
 
@@ -119,10 +127,10 @@
         .querySelectorAll(".feed-chip")
         .forEach((b) => b.classList.toggle("is-active", b === btn));
       const f = btn.dataset.filter;
-      document.querySelectorAll(".feed-item").forEach((row) => {
-        row.classList.toggle(
-          "hidden",
-          f !== "all" && row.dataset.sentiment !== f
+      document.querySelectorAll(".bento-card").forEach((card) => {
+        card.classList.toggle(
+          "is-dim",
+          f !== "all" && card.dataset.sentiment !== f
         );
       });
     });
@@ -136,15 +144,13 @@
       })
       .then((items) => {
         items.sort((a, b) => (a.ts_utc < b.ts_utc ? 1 : -1));
-        renderFeed(items);
+        renderBento(pickQuartet(items));
       })
       .catch((err) => {
-        const list = document.getElementById("feed-list");
+        const list = document.getElementById("bento-list");
         if (list) {
           list.innerHTML =
-            '<li class="feed-skeleton">// could not load sample stream (' +
-            err.message +
-            ")</li>";
+            '<div class="bento-skel">// could not load samples (' + err.message + ")</div>";
           list.removeAttribute("aria-busy");
         }
       });
