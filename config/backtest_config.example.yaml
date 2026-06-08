@@ -1,0 +1,53 @@
+# News2Alpha + Engine backtest configuration (example)
+# Copy to config/backtest_config.yaml and fill in your own values.
+# The backtest stage talks to a running trading engine over HTTP — see README.
+
+# ========== Backtest parameters ==========
+backtest:
+  symbols:
+    - BTCUSDT
+    - ETHUSDT
+  timeframes:
+    - 15m
+    - 4h
+  decision_timeframe: 15m         # timeframe the AI agent makes decisions on
+  decision_cadence_nbars: 20      # decide once every N bars
+  backtest_days: 1                # or set start_date / end_date below
+  # start_date: "2025-01-15"
+  # end_date: "2025-01-16"
+  initial_balance: 1000           # USDT
+  fee_bps: 5                      # 5 = 0.05%
+  slippage_bps: 2                 # 2 = 0.02%
+  leverage:
+    btc_eth: 5
+    altcoin: 5
+  prompt_variant: basic           # basic / aggressive / conservative / scalping
+  cache_ai: true
+  replay_only: false
+  poll_interval_by_timeframe:
+    1m: 5
+    5m: 10
+    15m: 20
+    1h: 30
+    4h: 30
+
+# ========== Engine connection ==========
+# The backtest stage talks to an external trading engine over HTTP. Run the engine
+# yourself and obtain a token from it. Prefer the ENGINE_TOKEN env var over hardcoding.
+engine:
+  url: http://localhost:8000      # your trading-engine endpoint
+  token: "${ENGINE_TOKEN}"          # do NOT commit a real token
+  strategy_id: ""                 # optional, engine-side strategy id
+  ai_model_id: ""                 # optional, engine-side AI model id
+
+# ========== News analysis ==========
+news:
+  target_user_id: 1               # sample user id whose recommended news to load
+  max_news: 100
+  articles_path: "examples/sample_data/articles.csv"
+  recommendations_path: "examples/sample_data/daily_recommendations.csv"
+
+# ========== Output ==========
+output:
+  results_dir: "output/backtest_results"
+  log_level: INFO

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Secrets & local config (only *.example.yaml is tracked)
+.env
+config/config.yaml
+config/backtest_config.yaml
+
+# Data & outputs (released separately)
+datasets/
+data/
+output/
+cache/
+*.parquet
+*.db
+
+# Editors
+.vscode/
+.idea/
